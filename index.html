@@ -83,10 +83,8 @@
           <!-- Duration -->
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Varighet</label>
-            <div class="grid grid-cols-3 gap-2" id="durationOptions">
-              <button type="button" data-duration="15" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">15 min</button>
-              <button type="button" data-duration="30" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-sky-600 bg-sky-600 text-white transition">30 min</button>
-              <button type="button" data-duration="60" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">60 min</button>
+            <div class="py-2 px-3.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900">
+              30 min
             </div>
           </div>
 
@@ -261,6 +259,8 @@
   </main>
 
   <script>
+    const DURATION_MINUTES = 30;
+
     const DEFAULT_CONFIG = {
       brandName: "Abusland Coaching Booking",
       hostName: "Jorunn Abusland",
@@ -281,7 +281,7 @@
       currentMonth: new Date().getMonth(),
       selectedDate: null,
       selectedTime: null,
-      duration: 30,
+      duration: DURATION_MINUTES,
       location: "Videomøte",
       lastBooking: null
     };
@@ -356,7 +356,7 @@
       selectionSummary.classList.remove("hidden");
       summaryDate.textContent = formatDateLong(state.selectedDate);
       summaryTime.textContent = state.selectedTime ? `Kl. ${state.selectedTime}` : "Ingen tid valgt ennå";
-      summaryMeta.textContent = `${state.duration} min · ${state.location}`;
+      summaryMeta.textContent = `${DURATION_MINUTES} min · ${state.location}`;
     }
 
     function renderCalendar() {
@@ -479,17 +479,6 @@
       }
     }
 
-    document.querySelectorAll(".duration-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.duration = parseInt(btn.dataset.duration, 10);
-        document.querySelectorAll(".duration-btn").forEach(b => {
-          b.className = "duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition";
-        });
-        btn.className = "duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-sky-600 bg-sky-600 text-white transition";
-        updateSummary();
-      });
-    });
-
     document.querySelectorAll(".location-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.location = btn.dataset.location;
@@ -522,7 +511,7 @@
     continueToFormBtn.addEventListener("click", () => {
       stepDateTime.classList.add("hidden");
       stepForm.classList.remove("hidden");
-      formSubheading.textContent = `${formatDateLong(state.selectedDate)} kl. ${state.selectedTime} (${state.duration} min)`;
+      formSubheading.textContent = `${formatDateLong(state.selectedDate)} kl. ${state.selectedTime} (${DURATION_MINUTES} min)`;
     });
 
     document.getElementById("backToCalendarBtn").addEventListener("click", () => {
@@ -588,7 +577,7 @@
       const [hours, minutes] = state.selectedTime.split(":").map(Number);
       const start = new Date(state.selectedDate);
       start.setHours(hours, minutes, 0, 0);
-      const end = new Date(start.getTime() + state.duration * 60000);
+      const end = new Date(start.getTime() + DURATION_MINUTES * 60000);
 
       const locationText = state.location;
 
@@ -617,7 +606,7 @@
         date_iso: dateIso,
         date: formatDateLong(start),
         time: state.selectedTime,
-        duration: `${state.duration} min`,
+        duration: `${DURATION_MINUTES} min`,
         location: locationText
       };
 
@@ -636,7 +625,7 @@
       document.getElementById("confirmationDetails").textContent = emailStatusText;
 
       document.getElementById("confirmationCard").innerHTML = `
-        <div><strong>Tid:</strong> ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)</div>
+        <div><strong>Tid:</strong> ${formatDateLong(start)} kl. ${state.selectedTime} (${DURATION_MINUTES} min)</div>
         <div><strong>Vert:</strong> ${config.hostName} (${config.hostEmail})</div>
         <div><strong>Møtested:</strong> ${locationText}</div>
         <div><strong>Deltaker:</strong> ${guestName} (${guestEmail})</div>
