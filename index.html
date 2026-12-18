@@ -69,7 +69,7 @@
         </div>
 
         <p class="text-sm text-slate-600 leading-relaxed" id="hostBioDisplay">
-          Velg en ledig dag og et tidspunkt som passer deg
+          Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling får du bekreftelse på e-post, og kan legge møtet rett inn i kalenderen din.
         </p>
 
         <div class="space-y-4">
@@ -201,8 +201,9 @@
             </div>
 
             <button
+              id="submitBookingBtn"
               type="submit"
-              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition shadow-sm"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 disabled:bg-slate-400 transition shadow-sm"
             >
               Bekreft booking
             </button>
@@ -248,7 +249,7 @@
               class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2"
             >
               <span>✉️</span>
-              Send invitasjon på e-post til verten
+              Send invitasjon på e-post til verten (manuell backup)
             </a>
           </div>
 
@@ -267,17 +268,20 @@
 
   <script>
     // =========================================================
-    // STANDARDKONFIGURASJON (Rediger denne før opplasting)
+    // STANDARDKONFIGURASJON
     // =========================================================
     const DEFAULT_CONFIG = {
       brandName: "Abusland Coaching Booking",
       hostName: "Jorunn Abusland",
       hostRole: "Coaching",
-      hostEmail: "post@eksempel.no",
-      hostBio: "Velg en ledig dag og et tidspunkt som passer deg",
+      hostEmail: "jabusland@gmail.com",
+      hostBio: "Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling får du bekreftelse på e-post, og kan legge møtet rett inn i kalenderen din.",
       officeAddress: "Kontor",
       timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "12:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
     };
+
+    // Lim inn din Google Apps Script Web App URL (slutter på /exec):
+    const GOOGLE_SCRIPT_URL = "LIM_INN_DIN_WEB_APP_URL_HER";
 
     const STORAGE_KEY = "abusland_coaching_booking_config_v1";
 
@@ -332,6 +336,7 @@
     const stepForm = document.getElementById("stepForm");
     const stepConfirmation = document.getElementById("stepConfirmation");
     const formSubheading = document.getElementById("formSubheading");
+    const submitBookingBtn = document.getElementById("submitBookingBtn");
 
     function applyConfigToUI() {
       document.title = config.brandName;
@@ -367,7 +372,7 @@
     function renderCalendar() {
       const firstDay = new Date(state.currentYear, state.currentMonth, 1);
       const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
-      const startWeekday = (firstDay.getDay() + 6) % 7; // Mandag = 0
+      const startWeekday = (firstDay.getDay() + 6) % 7;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
@@ -445,7 +450,6 @@
       });
     }
 
-    // Duration & Location listeners
     document.querySelectorAll(".duration-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.duration = parseInt(btn.dataset.duration, 10);
@@ -468,7 +472,6 @@
       });
     });
 
-    // Month Navigation
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       state.currentMonth--;
       if (state.currentMonth < 0) {
@@ -487,7 +490,6 @@
       renderCalendar();
     });
 
-    // Step transitions
     continueToFormBtn.addEventListener("click", () => {
       stepDateTime.classList.add("hidden");
       stepForm.classList.remove("hidden");
@@ -499,7 +501,6 @@
       stepDateTime.classList.remove("hidden");
     });
 
-    // ICS & Links helpers
     function pad(n) {
       return String(n).padStart(2, "0");
     }
@@ -541,8 +542,22 @@
       return lines.join("\r\n");
     }
 
-    // Form submit
-    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+    async function sendBookingEmails(payload) {
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("LIM_INN")) {
+        return { sent: false, reason: "Google Script URL er ikke lagt inn ennå." };
+      }
+
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      return { sent: true };
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const guestName = document.getElementById("guestName").value.trim();
       const guestEmail = document.getElementById("guestEmail").value.trim();
@@ -568,18 +583,47 @@
 
       state.lastBooking = { start, end, title, description, location: locationText, guestName, guestEmail };
 
-      // Fill confirmation UI
-      document.getElementById("confirmationDetails").textContent =
-        `Last ned kalenderfilen (.ics) for å lagre møtet i din egen kalender, og trykk på e-postknappen for å sende forespørselen til ${config.hostName}.`;
+      submitBookingBtn.disabled = true;
+      submitBookingBtn.textContent = "Sender bekreftelse...";
+
+      const emailPayload = {
+        brand_name: config.brandName,
+        host_name: config.hostName,
+        host_email: config.hostEmail,
+        guest_name: guestName,
+        guest_email: guestEmail,
+        guest_phone: guestPhone || "Ikke oppgitt",
+        guest_notes: guestNotes || "Ingen notat",
+        date: formatDateLong(start),
+        time: state.selectedTime,
+        duration: `${state.duration} min`,
+        location: locationText
+      };
+
+      let emailStatusText = "";
+      try {
+        const res = await sendBookingEmails(emailPayload);
+        if (res.sent) {
+          emailStatusText = `Bekreftelse er sendt på e-post til ${guestEmail} og varsel til ${config.hostEmail}.`;
+        } else {
+          emailStatusText = `Automatisk e-post er ikke aktivert ennå. Last ned .ics eller bruk knappen under for å sende e-post til ${config.hostEmail}.`;
+        }
+      } catch (err) {
+        emailStatusText = `Kunne ikke sende e-post automatisk. Bruk knappen under for å sende til ${config.hostEmail}.`;
+      } finally {
+        submitBookingBtn.disabled = false;
+        submitBookingBtn.textContent = "Bekreft booking";
+      }
+
+      document.getElementById("confirmationDetails").textContent = emailStatusText;
 
       document.getElementById("confirmationCard").innerHTML = `
         <div><strong>Tid:</strong> ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)</div>
-        <div><strong>Vert:</strong> ${config.hostName}</div>
+        <div><strong>Vert:</strong> ${config.hostName} (${config.hostEmail})</div>
         <div><strong>Møtested:</strong> ${locationText}</div>
         <div><strong>Deltaker:</strong> ${guestName} (${guestEmail})</div>
       `;
 
-      // Google Calendar link
       const gcalUrl = new URL("https://calendar.google.com/calendar/render");
       gcalUrl.searchParams.set("action", "TEMPLATE");
       gcalUrl.searchParams.set("text", title);
@@ -588,7 +632,6 @@
       gcalUrl.searchParams.set("location", locationText);
       document.getElementById("googleCalendarLink").href = gcalUrl.toString();
 
-      // Mailto link to host
       const mailSubject = encodeURIComponent(`Ny booking: ${formatDateLong(start)} kl. ${state.selectedTime} – ${guestName}`);
       const mailBody = encodeURIComponent(
         `Hei ${config.hostName},\n\nJeg har valgt et tidspunkt via ${config.brandName}:\n\n${description}\n\nTidspunkt: ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)\n\nHilsen ${guestName}`
@@ -625,7 +668,6 @@
       updateSummary();
     });
 
-    // Init
     applyConfigToUI();
     renderCalendar();
   </script>
