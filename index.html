@@ -102,10 +102,6 @@
                 <span>📞</span>
                 <span>Telefon</span>
               </button>
-              <button type="button" data-location="Kontor" class="location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">
-                <span>📍</span>
-                <span id="officeLabel">Kontor</span>
-              </button>
             </div>
           </div>
         </div>
@@ -271,7 +267,6 @@
       hostRole: "Coaching",
       hostEmail: "jabusland@gmail.com",
       hostBio: "Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.",
-      officeAddress: "Kontor",
       allowedDays: [1, 5], // 1 = Mandag, 5 = Fredag
       timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
     };
@@ -296,7 +291,6 @@
     const hostRoleDisplay = document.getElementById("hostRoleDisplay");
     const hostBioDisplay = document.getElementById("hostBioDisplay");
     const headerInitials = document.getElementById("headerInitials");
-    const officeLabel = document.getElementById("officeLabel");
 
     const currentMonthLabel = document.getElementById("currentMonthLabel");
     const calendarGrid = document.getElementById("calendarGrid");
@@ -343,7 +337,6 @@
       hostRoleDisplay.textContent = config.hostRole;
       hostBioDisplay.textContent = config.hostBio;
       if (headerInitials) headerInitials.textContent = getInitials(config.hostName);
-      officeLabel.textContent = config.officeAddress || "Kontor";
     }
 
     function formatDateLong(date) {
@@ -363,15 +356,21 @@
       selectionSummary.classList.remove("hidden");
       summaryDate.textContent = formatDateLong(state.selectedDate);
       summaryTime.textContent = state.selectedTime ? `Kl. ${state.selectedTime}` : "Ingen tid valgt ennå";
-      summaryMeta.textContent = `${state.duration} min · ${state.location === "Kontor" ? (config.officeAddress || "Kontor") : state.location}`;
+      summaryMeta.textContent = `${state.duration} min · ${state.location}`;
     }
 
     function renderCalendar() {
       const firstDay = new Date(state.currentYear, state.currentMonth, 1);
       const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
       const startWeekday = (firstDay.getDay() + 6) % 7;
+      const now = new Date();
       const today = new Date();
       today.setHours(0, 0, 0, 0);
+
+      const lastSlot = config.timeSlots[config.timeSlots.length - 1] || "12:00";
+      const [lastHour, lastMin] = lastSlot.split(":").map(Number);
+      const lastSlotMinutes = lastHour * 60 + lastMin;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
       currentMonthLabel.textContent = firstDay.toLocaleDateString("no-NO", {
         month: "long",
@@ -388,7 +387,8 @@
         const dateObj = new Date(state.currentYear, state.currentMonth, day);
         const dayOfWeek = dateObj.getDay();
         const isAllowedDay = config.allowedDays.includes(dayOfWeek);
-        const isPast = dateObj < today;
+        const isToday = toDateIso(dateObj) === toDateIso(now);
+        const isPast = dateObj < today || (isToday && nowMinutes >= lastSlotMinutes);
         const isSelected =
           state.selectedDate &&
           state.selectedDate.toDateString() === dateObj.toDateString();
@@ -429,19 +429,28 @@
         month: "long"
       });
 
+      const now = new Date();
+      const isToday = toDateIso(state.selectedDate) === toDateIso(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
       config.timeSlots.forEach(slot => {
+        const [slotHour, slotMin] = slot.split(":").map(Number);
+        const slotMinutes = slotHour * 60 + slotMin;
+        const isPastTime = isToday && slotMinutes <= nowMinutes;
         const booked = isSlotBooked(state.selectedDate, slot);
+        const disabled = booked || isPastTime;
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = booked ? `${slot} (Opptatt)` : slot;
-        btn.disabled = booked;
+        btn.disabled = disabled;
         btn.className = `slot-btn py-2.5 px-4 rounded-xl border text-sm font-medium transition ${
-          state.selectedTime === slot && !booked
+          state.selectedTime === slot && !disabled
             ? "selected"
             : "border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700"
         }`;
 
-        if (!booked) {
+        if (!disabled) {
           btn.addEventListener("click", () => {
             state.selectedTime = slot;
             continueToFormBtn.disabled = false;
@@ -581,8 +590,7 @@
       start.setHours(hours, minutes, 0, 0);
       const end = new Date(start.getTime() + state.duration * 60000);
 
-      const locationText =
-        state.location === "Kontor" ? (config.officeAddress || "Kontor") : state.location;
+      const locationText = state.location;
 
       const title = `Møte med ${config.hostName} (${guestName})`;
       const description = [
