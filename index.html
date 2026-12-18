@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abusland Coaching Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .calendar-day:disabled {
+      color: #cbd5e1;
+      cursor: not-allowed;
+      background-color: transparent;
+    }
+    .calendar-day:not(:disabled):hover {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+    .calendar-day.selected {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .slot-btn.selected {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Topbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold flex items-center justify-center shadow-sm" id="headerInitials">
+          JA
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight" id="brandNameDisplay">Abusland Coaching Booking</h1>
+          <p class="text-xs text-slate-500">Enkel timebestilling</p>
+        </div>
+      </div>
+      <button
+        id="openSettingsBtn"
+        class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-lg transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Innstillinger
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Sidebar: Profile & Meeting Options -->
+      <aside class="lg:col-span-4 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200 p-6 sm:p-8 flex flex-col gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-600 text-white text-xl font-bold flex items-center justify-center shadow-sm shrink-0" id="hostInitials">
+            JA
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700" id="hostRoleDisplay">Coach & rådgiver</p>
+            <h2 class="text-xl font-bold text-slate-900" id="hostNameDisplay">Jorunn Abusland</h2>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed" id="hostBioDisplay">
+          Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling kan du legge møtet rett inn i kalenderen din og sende bekreftelse på e-post.
+        </p>
+
+        <div class="space-y-4">
+          <!-- Duration -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Varighet</label>
+            <div class="grid grid-cols-3 gap-2" id="durationOptions">
+              <button type="button" data-duration="15" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">15 min</button>
+              <button type="button" data-duration="30" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-sky-600 bg-sky-600 text-white transition">30 min</button>
+              <button type="button" data-duration="60" class="duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">60 min</button>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Møtested</label>
+            <div class="space-y-2" id="locationOptions">
+              <button type="button" data-location="Videomøte" class="location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900 transition">
+                <span>💻</span>
+                <span>Videomøte</span>
+              </button>
+              <button type="button" data-location="Telefon" class="location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">
+                <span>📞</span>
+                <span>Telefon</span>
+              </button>
+              <button type="button" data-location="Kontor" class="location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition">
+                <span>📍</span>
+                <span id="officeLabel">Kontor</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Box -->
+        <div id="selectionSummary" class="mt-auto pt-4 border-t border-slate-200 text-sm text-slate-600 space-y-1.5 hidden">
+          <div class="flex items-center gap-2 font-medium text-slate-900">
+            <span>📅</span>
+            <span id="summaryDate">-</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>🕒</span>
+            <span id="summaryTime">-</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>📌</span>
+            <span id="summaryMeta">-</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel -->
+      <section class="lg:col-span-8 p-6 sm:p-8">
+
+        <!-- Step 1: Date & Time Selection -->
+        <div id="stepDateTime">
+          <h3 class="text-lg font-bold text-slate-900 mb-6">Velg dato og tidspunkt</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <!-- Calendar -->
+            <div class="md:col-span-7">
+              <div class="flex items-center justify-between mb-4">
+                <button id="prevMonthBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition" aria-label="Forrige måned">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <h4 id="currentMonthLabel" class="font-semibold text-slate-900 capitalize"></h4>
+                <button id="nextMonthBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition" aria-label="Neste måned">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500 mb-2">
+                <div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div>
+              </div>
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+              <p class="text-xs text-slate-400 mt-4">Helger og datoer som har passert er stengt for booking.</p>
+            </div>
+
+            <!-- Time Slots -->
+            <div class="md:col-span-5">
+              <h4 id="slotsHeading" class="text-sm font-semibold text-slate-700 mb-3">Velg en dato først</h4>
+              <div id="timeSlotsGrid" class="grid grid-cols-2 md:grid-cols-1 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+              <button
+                id="continueToFormBtn"
+                type="button"
+                disabled
+                class="mt-5 w-full py-2.5 px-4 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition"
+              >
+                Neste: Fyll inn info
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Booking Form -->
+        <div id="stepForm" class="hidden">
+          <button id="backToCalendarBtn" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:text-sky-900 mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Tilbake til kalender
+          </button>
+
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Dine opplysninger</h3>
+          <p class="text-sm text-slate-500 mb-6" id="formSubheading"></p>
+
+          <form id="bookingForm" class="space-y-4 max-w-lg">
+            <div>
+              <label for="guestName" class="block text-sm font-medium text-slate-700 mb-1">Fullt navn *</label>
+              <input id="guestName" type="text" required placeholder="Navn Navnesen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="guestEmail" class="block text-sm font-medium text-slate-700 mb-1">E-postadresse *</label>
+              <input id="guestEmail" type="email" required placeholder="deg@eksempel.no" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="guestPhone" class="block text-sm font-medium text-slate-700 mb-1">Telefonnummer (valgfritt)</label>
+              <input id="guestPhone" type="tel" placeholder="+47 000 00 000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="guestNotes" class="block text-sm font-medium text-slate-700 mb-1">Hva ønsker du å snakke om? (valgfritt)</label>
+              <textarea id="guestNotes" rows="3" placeholder="Skriv kort om hva du ønsker å ta opp i møtet..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm"></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition shadow-sm"
+            >
+              Bekreft booking
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 3: Confirmation -->
+        <div id="stepConfirmation" class="hidden text-center max-w-lg mx-auto py-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-slate-900 mb-2">Tidspunktet er valgt!</h3>
+          <p class="text-sm text-slate-600 mb-6" id="confirmationDetails"></p>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-sm space-y-2 mb-6" id="confirmationCard"></div>
+
+          <div class="space-y-3">
+            <button
+              id="downloadIcsBtn"
+              type="button"
+              class="w-full py-3 px-4 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition flex items-center justify-center gap-2"
+            >
+              <span>📥</span>
+              Last ned kalenderinvitasjon (.ics)
+            </button>
+
+            <a
+              id="googleCalendarLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full py-3 px-4 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2"
+            >
+              <span>📅</span>
+              Legg til i Google Kalender
+            </a>
+
+            <a
+              id="mailtoHostLink"
+              href="#"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2"
+            >
+              <span>✉️</span>
+              Send invitasjon på e-post til verten
+            </a>
+          </div>
+
+          <button
+            id="bookAnotherBtn"
+            type="button"
+            class="mt-6 text-sm font-medium text-slate-500 hover:text-slate-800 underline underline-offset-4"
+          >
+            Book et nytt tidspunkt
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Innstillinger</h3>
+        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 mb-4">
+        Endringer her lagres lokalt i nettleseren din. For permanent endring for alle besøkende, oppdater <code class="bg-slate-100 px-1 rounded">DEFAULT_CONFIG</code> i kildekoden.
+      </p>
+
+      <form id="settingsForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Navn på bookingside</label>
+          <input id="cfgBrandName" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Vert / Coach</label>
+          <input id="cfgHostName" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tittel / Rolle</label>
+          <input id="cfgHostRole" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">E-post for varsling (mailto)</label>
+          <input id="cfgHostEmail" type="email" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kontoradresse / Sted</label>
+          <input id="cfgOfficeAddress" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ledige klokkeslett (kommaseparert)</label>
+          <input id="cfgTimeSlots" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between pt-3">
+          <button id="resetSettingsBtn" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-800">
+            Tilbakestill til standard
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition">
+            Lagre
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // STANDARDKONFIGURASJON (Rediger denne før opplasting)
+    // =========================================================
+    const DEFAULT_CONFIG = {
+      brandName: "Abusland Coaching Booking",
+      hostName: "Jorunn Abusland",
+      hostRole: "Coach & rådgiver",
+      hostEmail: "post@eksempel.no",
+      hostBio: "Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling kan du legge møtet rett inn i kalenderen din og sende bekreftelse på e-post.",
+      officeAddress: "Kontor",
+      timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "12:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
+    };
+
+    const STORAGE_KEY = "abusland_coaching_booking_config_v1";
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_CONFIG };
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    function getInitials(name) {
+      return (name || "JA")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || "")
+        .join("") || "JA";
+    }
+
+    let config = loadConfig();
+    let state = {
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(),
+      selectedDate: null,
+      selectedTime: null,
+      duration: 30,
+      location: "Videomøte",
+      lastBooking: null
+    };
+
+    // DOM references
+    const brandNameDisplay = document.getElementById("brandNameDisplay");
+    const hostNameDisplay = document.getElementById("hostNameDisplay");
+    const hostRoleDisplay = document.getElementById("hostRoleDisplay");
+    const hostBioDisplay = document.getElementById("hostBioDisplay");
+    const headerInitials = document.getElementById("headerInitials");
+    const hostInitials = document.getElementById("hostInitials");
+    const officeLabel = document.getElementById("officeLabel");
+
+    const currentMonthLabel = document.getElementById("currentMonthLabel");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const slotsHeading = document.getElementById("slotsHeading");
+    const timeSlotsGrid = document.getElementById("timeSlotsGrid");
+    const continueToFormBtn = document.getElementById("continueToFormBtn");
+
+    const selectionSummary = document.getElementById("selectionSummary");
+    const summaryDate = document.getElementById("summaryDate");
+    const summaryTime = document.getElementById("summaryTime");
+    const summaryMeta = document.getElementById("summaryMeta");
+
+    const stepDateTime = document.getElementById("stepDateTime");
+    const stepForm = document.getElementById("stepForm");
+    const stepConfirmation = document.getElementById("stepConfirmation");
+    const formSubheading = document.getElementById("formSubheading");
+
+    function applyConfigToUI() {
+      document.title = config.brandName;
+      brandNameDisplay.textContent = config.brandName;
+      hostNameDisplay.textContent = config.hostName;
+      hostRoleDisplay.textContent = config.hostRole;
+      hostBioDisplay.textContent = config.hostBio;
+      const initials = getInitials(config.hostName);
+      headerInitials.textContent = initials;
+      hostInitials.textContent = initials;
+      officeLabel.textContent = config.officeAddress || "Kontor";
+    }
+
+    function formatDateLong(date) {
+      return date.toLocaleDateString("no-NO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function updateSummary() {
+      if (!state.selectedDate) {
+        selectionSummary.classList.add("hidden");
+        return;
+      }
+      selectionSummary.classList.remove("hidden");
+      summaryDate.textContent = formatDateLong(state.selectedDate);
+      summaryTime.textContent = state.selectedTime ? `Kl. ${state.selectedTime}` : "Ingen tid valgt ennå";
+      summaryMeta.textContent = `${state.duration} min · ${state.location === "Kontor" ? (config.officeAddress || "Kontor") : state.location}`;
+    }
+
+    function renderCalendar() {
+      const firstDay = new Date(state.currentYear, state.currentMonth, 1);
+      const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Mandag = 0
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      currentMonthLabel.textContent = firstDay.toLocaleDateString("no-NO", {
+        month: "long",
+        year: "numeric"
+      });
+
+      calendarGrid.innerHTML = "";
+
+      for (let i = 0; i < startWeekday; i++) {
+        calendarGrid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const dateObj = new Date(state.currentYear, state.currentMonth, day);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const isPast = dateObj < today;
+        const isSelected =
+          state.selectedDate &&
+          state.selectedDate.toDateString() === dateObj.toDateString();
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = day;
+        btn.className = `calendar-day w-10 h-10 mx-auto rounded-full text-sm transition flex items-center justify-center ${
+          isSelected ? "selected" : "text-slate-700"
+        }`;
+        if (isPast || isWeekend) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", () => {
+            state.selectedDate = dateObj;
+            state.selectedTime = null;
+            continueToFormBtn.disabled = true;
+            renderCalendar();
+            renderTimeSlots();
+            updateSummary();
+          });
+        }
+        calendarGrid.appendChild(btn);
+      }
+    }
+
+    function renderTimeSlots() {
+      timeSlotsGrid.innerHTML = "";
+      if (!state.selectedDate) {
+        slotsHeading.textContent = "Velg en dato først";
+        return;
+      }
+
+      slotsHeading.textContent = state.selectedDate.toLocaleDateString("no-NO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+
+      config.timeSlots.forEach(slot => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = slot;
+        btn.className = `slot-btn py-2.5 px-4 rounded-xl border text-sm font-medium transition ${
+          state.selectedTime === slot
+            ? "selected"
+            : "border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700"
+        }`;
+        btn.addEventListener("click", () => {
+          state.selectedTime = slot;
+          continueToFormBtn.disabled = false;
+          renderTimeSlots();
+          updateSummary();
+        });
+        timeSlotsGrid.appendChild(btn);
+      });
+    }
+
+    // Duration & Location listeners
+    document.querySelectorAll(".duration-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.duration = parseInt(btn.dataset.duration, 10);
+        document.querySelectorAll(".duration-btn").forEach(b => {
+          b.className = "duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition";
+        });
+        btn.className = "duration-btn py-2 px-3 rounded-lg text-sm font-medium border border-sky-600 bg-sky-600 text-white transition";
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll(".location-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.location = btn.dataset.location;
+        document.querySelectorAll(".location-btn").forEach(b => {
+          b.className = "location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition";
+        });
+        btn.className = "location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900 transition";
+        updateSummary();
+      });
+    });
+
+    // Month Navigation
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      state.currentMonth--;
+      if (state.currentMonth < 0) {
+        state.currentMonth = 11;
+        state.currentYear--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      state.currentMonth++;
+      if (state.currentMonth > 11) {
+        state.currentMonth = 0;
+        state.currentYear++;
+      }
+      renderCalendar();
+    });
+
+    // Step transitions
+    continueToFormBtn.addEventListener("click", () => {
+      stepDateTime.classList.add("hidden");
+      stepForm.classList.remove("hidden");
+      formSubheading.textContent = `${formatDateLong(state.selectedDate)} kl. ${state.selectedTime} (${state.duration} min)`;
+    });
+
+    document.getElementById("backToCalendarBtn").addEventListener("click", () => {
+      stepForm.classList.add("hidden");
+      stepDateTime.classList.remove("hidden");
+    });
+
+    // ICS & Links helpers
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toICSDate(date) {
+      return (
+        date.getUTCFullYear() +
+        pad(date.getUTCMonth() + 1) +
+        pad(date.getUTCDate()) +
+        "T" +
+        pad(date.getUTCHours()) +
+        pad(date.getUTCMinutes()) +
+        pad(date.getUTCSeconds()) +
+        "Z"
+      );
+    }
+
+    function generateICS(booking) {
+      const uid = `booking-${Date.now()}@abusland-coaching`;
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Abusland Coaching Booking//NO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${toICSDate(new Date())}`,
+        `DTSTART:${toICSDate(booking.start)}`,
+        `DTEND:${toICSDate(booking.end)}`,
+        `SUMMARY:${booking.title}`,
+        `DESCRIPTION:${booking.description.replace(/\n/g, "\\n")}`,
+        `LOCATION:${booking.location}`,
+        `ORGANIZER;CN=${config.hostName}:mailto:${config.hostEmail}`,
+        `ATTENDEE;CN=${booking.guestName};RSVP=TRUE:mailto:${booking.guestEmail}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ];
+      return lines.join("\r\n");
+    }
+
+    // Form submit
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const guestName = document.getElementById("guestName").value.trim();
+      const guestEmail = document.getElementById("guestEmail").value.trim();
+      const guestPhone = document.getElementById("guestPhone").value.trim();
+      const guestNotes = document.getElementById("guestNotes").value.trim();
+
+      const [hours, minutes] = state.selectedTime.split(":").map(Number);
+      const start = new Date(state.selectedDate);
+      start.setHours(hours, minutes, 0, 0);
+      const end = new Date(start.getTime() + state.duration * 60000);
+
+      const locationText =
+        state.location === "Kontor" ? (config.officeAddress || "Kontor") : state.location;
+
+      const title = `Møte med ${config.hostName} (${guestName})`;
+      const description = [
+        `Deltaker: ${guestName}`,
+        `E-post: ${guestEmail}`,
+        guestPhone ? `Telefon: ${guestPhone}` : "",
+        `Møtested: ${locationText}`,
+        guestNotes ? `Notat: ${guestNotes}` : ""
+      ].filter(Boolean).join("\n");
+
+      state.lastBooking = { start, end, title, description, location: locationText, guestName, guestEmail };
+
+      // Fill confirmation UI
+      document.getElementById("confirmationDetails").textContent =
+        `Last ned kalenderfilen (.ics) for å lagre møtet i din egen kalender, og trykk på e-postknappen for å sende forespørselen til ${config.hostName}.`;
+
+      document.getElementById("confirmationCard").innerHTML = `
+        <div><strong>Tid:</strong> ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)</div>
+        <div><strong>Vert:</strong> ${config.hostName}</div>
+        <div><strong>Møtested:</strong> ${locationText}</div>
+        <div><strong>Deltaker:</strong> ${guestName} (${guestEmail})</div>
+      `;
+
+      // Google Calendar link
+      const gcalUrl = new URL("https://calendar.google.com/calendar/render");
+      gcalUrl.searchParams.set("action", "TEMPLATE");
+      gcalUrl.searchParams.set("text", title);
+      gcalUrl.searchParams.set("dates", `${toICSDate(start)}/${toICSDate(end)}`);
+      gcalUrl.searchParams.set("details", description);
+      gcalUrl.searchParams.set("location", locationText);
+      document.getElementById("googleCalendarLink").href = gcalUrl.toString();
+
+      // Mailto link to host
+      const mailSubject = encodeURIComponent(`Ny booking: ${formatDateLong(start)} kl. ${state.selectedTime} – ${guestName}`);
+      const mailBody = encodeURIComponent(
+        `Hei ${config.hostName},\n\nJeg har valgt et tidspunkt via ${config.brandName}:\n\n${description}\n\nTidspunkt: ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)\n\nHilsen ${guestName}`
+      );
+      document.getElementById("mailtoHostLink").href = `mailto:${config.hostEmail}?subject=${mailSubject}&body=${mailBody}`;
+
+      stepForm.classList.add("hidden");
+      stepConfirmation.classList.remove("hidden");
+    });
+
+    document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+      if (!state.lastBooking) return;
+      const icsContent = generateICS(state.lastBooking);
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "booking-abusland-coaching.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+      state.selectedDate = null;
+      state.selectedTime = null;
+      continueToFormBtn.disabled = true;
+      document.getElementById("bookingForm").reset();
+      stepConfirmation.classList.add("hidden");
+      stepDateTime.classList.remove("hidden");
+      renderCalendar();
+      renderTimeSlots();
+      updateSummary();
+    });
+
+    // Settings modal
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("cfgBrandName").value = config.brandName;
+      document.getElementById("cfgHostName").value = config.hostName;
+      document.getElementById("cfgHostRole").value = config.hostRole;
+      document.getElementById("cfgHostEmail").value = config.hostEmail;
+      document.getElementById("cfgOfficeAddress").value = config.officeAddress;
+      document.getElementById("cfgTimeSlots").value = config.timeSlots.join(", ");
+      settingsModal.classList.remove("hidden");
+      settingsModal.classList.add("flex");
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      config = {
+        ...config,
+        brandName: document.getElementById("cfgBrandName").value.trim() || DEFAULT_CONFIG.brandName,
+        hostName: document.getElementById("cfgHostName").value.trim() || DEFAULT_CONFIG.hostName,
+        hostRole: document.getElementById("cfgHostRole").value.trim() || DEFAULT_CONFIG.hostRole,
+        hostEmail: document.getElementById("cfgHostEmail").value.trim() || DEFAULT_CONFIG.hostEmail,
+        officeAddress: document.getElementById("cfgOfficeAddress").value.trim() || DEFAULT_CONFIG.officeAddress,
+        timeSlots: document.getElementById("cfgTimeSlots").value
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean)
+      };
+      saveConfig(config);
+      applyConfigToUI();
+      renderTimeSlots();
+      updateSummary();
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    });
+
+    document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      config = { ...DEFAULT_CONFIG };
+      applyConfigToUI();
+      renderTimeSlots();
+      updateSummary();
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    });
+
+    // Init
+    applyConfigToUI();
+    renderCalendar();
+  </script>
+</body>
+</html>
