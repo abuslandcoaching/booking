@@ -47,16 +47,6 @@
           <p class="text-xs text-slate-500">Enkel timebestilling</p>
         </div>
       </div>
-      <button
-        id="openSettingsBtn"
-        class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-lg transition"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        Innstillinger
-      </button>
     </div>
   </header>
 
@@ -67,13 +57,13 @@
       <!-- Left Sidebar: Profile & Meeting Options -->
       <aside class="lg:col-span-4 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200 p-6 sm:p-8 flex flex-col gap-6">
         <div class="flex items-center gap-4">
-         <img
-  src="JA.jpg"
-  alt="Jorunn Abusland"
-  class="w-14 h-14 rounded-2xl object-cover shadow-sm shrink-0"
-/>
+          <img
+            src="JA.jpg"
+            alt="Jorunn Abusland"
+            class="w-14 h-14 rounded-2xl object-cover shadow-sm shrink-0"
+          />
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700" id="hostRoleDisplay">Coach & rådgiver</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700" id="hostRoleDisplay">Coaching</p>
             <h2 class="text-xl font-bold text-slate-900" id="hostNameDisplay">Jorunn Abusland</h2>
           </div>
         </div>
@@ -275,60 +265,6 @@
     </div>
   </main>
 
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-slate-900">Innstillinger</h3>
-        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <p class="text-xs text-slate-500 mb-4">
-        Endringer her lagres lokalt i nettleseren din. For permanent endring for alle besøkende, oppdater <code class="bg-slate-100 px-1 rounded">DEFAULT_CONFIG</code> i kildekoden.
-      </p>
-
-      <form id="settingsForm" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Navn på bookingside</label>
-          <input id="cfgBrandName" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Vert / Coach</label>
-          <input id="cfgHostName" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tittel / Rolle</label>
-          <input id="cfgHostRole" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">E-post for varsling (mailto)</label>
-          <input id="cfgHostEmail" type="email" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Kontoradresse / Sted</label>
-          <input id="cfgOfficeAddress" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Ledige klokkeslett (kommaseparert)</label>
-          <input id="cfgTimeSlots" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-
-        <div class="flex items-center justify-between pt-3">
-          <button id="resetSettingsBtn" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-800">
-            Tilbakestill til standard
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition">
-            Lagre
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
     // =========================================================
     // STANDARDKONFIGURASJON (Rediger denne før opplasting)
@@ -336,7 +272,7 @@
     const DEFAULT_CONFIG = {
       brandName: "Abusland Coaching Booking",
       hostName: "Jorunn Abusland",
-      hostRole: "Coach & rådgiver",
+      hostRole: "Coaching",
       hostEmail: "post@eksempel.no",
       hostBio: "Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling kan du legge møtet rett inn i kalenderen din og sende bekreftelse på e-post.",
       officeAddress: "Kontor",
@@ -351,10 +287,6 @@
         if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
       } catch (e) {}
       return { ...DEFAULT_CONFIG };
-    }
-
-    function saveConfig(cfg) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
     }
 
     function getInitials(name) {
@@ -383,7 +315,6 @@
     const hostRoleDisplay = document.getElementById("hostRoleDisplay");
     const hostBioDisplay = document.getElementById("hostBioDisplay");
     const headerInitials = document.getElementById("headerInitials");
-    const hostInitials = document.getElementById("hostInitials");
     const officeLabel = document.getElementById("officeLabel");
 
     const currentMonthLabel = document.getElementById("currentMonthLabel");
@@ -409,8 +340,7 @@
       hostRoleDisplay.textContent = config.hostRole;
       hostBioDisplay.textContent = config.hostBio;
       const initials = getInitials(config.hostName);
-      headerInitials.textContent = initials;
-      hostInitials.textContent = initials;
+      if (headerInitials) headerInitials.textContent = initials;
       officeLabel.textContent = config.officeAddress || "Kontor";
     }
 
@@ -693,56 +623,6 @@
       renderCalendar();
       renderTimeSlots();
       updateSummary();
-    });
-
-    // Settings modal
-    const settingsModal = document.getElementById("settingsModal");
-    document.getElementById("openSettingsBtn").addEventListener("click", () => {
-      document.getElementById("cfgBrandName").value = config.brandName;
-      document.getElementById("cfgHostName").value = config.hostName;
-      document.getElementById("cfgHostRole").value = config.hostRole;
-      document.getElementById("cfgHostEmail").value = config.hostEmail;
-      document.getElementById("cfgOfficeAddress").value = config.officeAddress;
-      document.getElementById("cfgTimeSlots").value = config.timeSlots.join(", ");
-      settingsModal.classList.remove("hidden");
-      settingsModal.classList.add("flex");
-    });
-
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-      settingsModal.classList.add("hidden");
-      settingsModal.classList.remove("flex");
-    });
-
-    document.getElementById("settingsForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      config = {
-        ...config,
-        brandName: document.getElementById("cfgBrandName").value.trim() || DEFAULT_CONFIG.brandName,
-        hostName: document.getElementById("cfgHostName").value.trim() || DEFAULT_CONFIG.hostName,
-        hostRole: document.getElementById("cfgHostRole").value.trim() || DEFAULT_CONFIG.hostRole,
-        hostEmail: document.getElementById("cfgHostEmail").value.trim() || DEFAULT_CONFIG.hostEmail,
-        officeAddress: document.getElementById("cfgOfficeAddress").value.trim() || DEFAULT_CONFIG.officeAddress,
-        timeSlots: document.getElementById("cfgTimeSlots").value
-          .split(",")
-          .map(s => s.trim())
-          .filter(Boolean)
-      };
-      saveConfig(config);
-      applyConfigToUI();
-      renderTimeSlots();
-      updateSummary();
-      settingsModal.classList.add("hidden");
-      settingsModal.classList.remove("flex");
-    });
-
-    document.getElementById("resetSettingsBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      config = { ...DEFAULT_CONFIG };
-      applyConfigToUI();
-      renderTimeSlots();
-      updateSummary();
-      settingsModal.classList.add("hidden");
-      settingsModal.classList.remove("flex");
     });
 
     // Init
