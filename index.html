@@ -91,12 +91,10 @@
           <!-- Location -->
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Møtested</label>
-            <div class="space-y-2" id="locationOptions">
-              <button type="button" data-location="Videomøte" class="location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900 transition">
-                <span>💻</span>
-                <span>Videomøte</span>
-              </button>
-               </div>
+            <div class="py-2.5 px-3.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900 flex items-center gap-3">
+              <span>💻</span>
+              <span>Videomøte</span>
+            </div>
           </div>
         </div>
 
@@ -188,6 +186,11 @@
             </div>
 
             <div>
+              <label for="guestPhone" class="block text-sm font-medium text-slate-700 mb-1">Telefonnummer (valgfritt)</label>
+              <input id="guestPhone" type="tel" placeholder="+47 000 00 000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm" />
+            </div>
+
+            <div>
               <label for="guestNotes" class="block text-sm font-medium text-slate-700 mb-1">Hva ønsker du å snakke om? (valgfritt)</label>
               <textarea id="guestNotes" rows="3" placeholder="Skriv kort om hva du ønsker å ta opp i møtet..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm"></textarea>
             </div>
@@ -251,6 +254,7 @@
 
   <script>
     const DURATION_MINUTES = 30;
+    const MEETING_LOCATION = "Videomøte";
 
     const DEFAULT_CONFIG = {
       brandName: "Abusland Coaching Booking",
@@ -273,7 +277,7 @@
       selectedDate: null,
       selectedTime: null,
       duration: DURATION_MINUTES,
-      location: "Videomøte",
+      location: MEETING_LOCATION,
       lastBooking: null
     };
 
@@ -347,7 +351,7 @@
       selectionSummary.classList.remove("hidden");
       summaryDate.textContent = formatDateLong(state.selectedDate);
       summaryTime.textContent = state.selectedTime ? `Kl. ${state.selectedTime}` : "Ingen tid valgt ennå";
-      summaryMeta.textContent = `${DURATION_MINUTES} min · ${state.location}`;
+      summaryMeta.textContent = `${DURATION_MINUTES} min · ${MEETING_LOCATION}`;
     }
 
     function renderCalendar() {
@@ -474,17 +478,6 @@
       }
     }
 
-    document.querySelectorAll(".location-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.location = btn.dataset.location;
-        document.querySelectorAll(".location-btn").forEach(b => {
-          b.className = "location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:border-sky-400 transition";
-        });
-        btn.className = "location-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border border-sky-600 bg-sky-50 text-sky-900 transition";
-        updateSummary();
-      });
-    });
-
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       state.currentMonth--;
       if (state.currentMonth < 0) {
@@ -565,6 +558,7 @@
       e.preventDefault();
       const guestName = document.getElementById("guestName").value.trim();
       const guestEmail = document.getElementById("guestEmail").value.trim();
+      const guestPhone = document.getElementById("guestPhone").value.trim();
       const guestNotes = document.getElementById("guestNotes").value.trim();
 
       const dateIso = toDateIso(state.selectedDate);
@@ -573,12 +567,13 @@
       start.setHours(hours, minutes, 0, 0);
       const end = new Date(start.getTime() + DURATION_MINUTES * 60000);
 
-      const locationText = state.location;
+      const locationText = MEETING_LOCATION;
 
       const title = `Møte med ${config.hostName} (${guestName})`;
       const description = [
         `Deltaker: ${guestName}`,
         `E-post: ${guestEmail}`,
+        guestPhone ? `Telefon: ${guestPhone}` : "",
         `Møtested: ${locationText}`,
         guestNotes ? `Notat: ${guestNotes}` : ""
       ].filter(Boolean).join("\n");
@@ -594,6 +589,7 @@
         host_email: config.hostEmail,
         guest_name: guestName,
         guest_email: guestEmail,
+        guest_phone: guestPhone || "Ikke oppgitt",
         guest_notes: guestNotes || "Ingen notat",
         date_iso: dateIso,
         date: formatDateLong(start),
