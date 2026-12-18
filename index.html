@@ -69,7 +69,7 @@
         </div>
 
         <p class="text-sm text-slate-600 leading-relaxed" id="hostBioDisplay">
-          Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling får du bekreftelse på e-post, og kan legge møtet rett inn i kalenderen din.
+          Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.
         </p>
 
         <div class="space-y-4">
@@ -242,15 +242,6 @@
               <span>📅</span>
               Legg til i Google Kalender
             </a>
-
-            <a
-              id="mailtoHostLink"
-              href="#"
-              class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2"
-            >
-              <span>✉️</span>
-              Send invitasjon på e-post til verten (manuell backup)
-            </a>
           </div>
 
           <button
@@ -275,7 +266,7 @@
       hostName: "Jorunn Abusland",
       hostRole: "Coaching",
       hostEmail: "jabusland@gmail.com",
-      hostBio: "Velg en ledig dag og et tidspunkt som passer deg. Etter bestilling får du bekreftelse på e-post, og kan legge møtet rett inn i kalenderen din.",
+      hostBio: "Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.",
       officeAddress: "Kontor",
       timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "12:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
     };
@@ -606,10 +597,10 @@
         if (res.sent) {
           emailStatusText = `Bekreftelse er sendt på e-post til ${guestEmail} og varsel til ${config.hostEmail}.`;
         } else {
-          emailStatusText = `Automatisk e-post er ikke aktivert ennå. Last ned .ics eller bruk knappen under for å sende e-post til ${config.hostEmail}.`;
+          emailStatusText = `Automatisk e-post er ikke aktivert ennå. Last ned .ics eller legg møtet inn i kalenderen under.`;
         }
       } catch (err) {
-        emailStatusText = `Kunne ikke sende e-post automatisk. Bruk knappen under for å sende til ${config.hostEmail}.`;
+        emailStatusText = `Kunne ikke sende e-post automatisk. Last ned .ics eller legg møtet inn i kalenderen under.`;
       } finally {
         submitBookingBtn.disabled = false;
         submitBookingBtn.textContent = "Bekreft booking";
@@ -631,12 +622,6 @@
       gcalUrl.searchParams.set("details", description);
       gcalUrl.searchParams.set("location", locationText);
       document.getElementById("googleCalendarLink").href = gcalUrl.toString();
-
-      const mailSubject = encodeURIComponent(`Ny booking: ${formatDateLong(start)} kl. ${state.selectedTime} – ${guestName}`);
-      const mailBody = encodeURIComponent(
-        `Hei ${config.hostName},\n\nJeg har valgt et tidspunkt via ${config.brandName}:\n\n${description}\n\nTidspunkt: ${formatDateLong(start)} kl. ${state.selectedTime} (${state.duration} min)\n\nHilsen ${guestName}`
-      );
-      document.getElementById("mailtoHostLink").href = `mailto:${config.hostEmail}?subject=${mailSubject}&body=${mailBody}`;
 
       stepForm.classList.add("hidden");
       stepConfirmation.classList.remove("hidden");
