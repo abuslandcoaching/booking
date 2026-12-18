@@ -26,6 +26,13 @@
       color: #ffffff !important;
       font-weight: 600;
     }
+    .slot-btn:disabled {
+      background-color: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
     .slot-btn.selected {
       background-color: #0284c7;
       color: #ffffff;
@@ -148,7 +155,7 @@
                 <div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div>
               </div>
               <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
-              <p class="text-xs text-slate-400 mt-4">Helger og datoer som har passert er stengt for booking.</p>
+              <p class="text-xs text-slate-400 mt-4">Kun mandager og fredager kl. 09:00–12:00 er åpne for booking.</p>
             </div>
 
             <!-- Time Slots -->
@@ -258,9 +265,6 @@
   </main>
 
   <script>
-    // =========================================================
-    // STANDARDKONFIGURASJON
-    // =========================================================
     const DEFAULT_CONFIG = {
       brandName: "Abusland Coaching Booking",
       hostName: "Jorunn Abusland",
@@ -268,31 +272,15 @@
       hostEmail: "jabusland@gmail.com",
       hostBio: "Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.",
       officeAddress: "Kontor",
-      timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "12:00", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
+      allowedDays: [1, 5], // 1 = Mandag, 5 = Fredag
+      timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
     };
 
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwm2lo2K1_PQscudVABRvBtDewavgaf4ypuVbGVznuWEj53XVmwouZzgSF3wOHKHImF/exec";
 
-    const STORAGE_KEY = "abusland_coaching_booking_config_v1";
+    let config = { ...DEFAULT_CONFIG };
+    let bookedSlotsSet = new Set(); // format: "YYYY-MM-DD|HH:MM"
 
-    function loadConfig() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
-      } catch (e) {}
-      return { ...DEFAULT_CONFIG };
-    }
-
-    function getInitials(name) {
-      return (name || "JA")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0]?.toUpperCase() || "")
-        .join("") || "JA";
-    }
-
-    let config = loadConfig();
     let state = {
       currentYear: new Date().getFullYear(),
       currentMonth: new Date().getMonth(),
@@ -303,7 +291,6 @@
       lastBooking: null
     };
 
-    // DOM references
     const brandNameDisplay = document.getElementById("brandNameDisplay");
     const hostNameDisplay = document.getElementById("hostNameDisplay");
     const hostRoleDisplay = document.getElementById("hostRoleDisplay");
@@ -328,14 +315,34 @@
     const formSubheading = document.getElementById("formSubheading");
     const submitBookingBtn = document.getElementById("submitBookingBtn");
 
+    function getInitials(name) {
+      return (name || "JA")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || "")
+        .join("") || "JA";
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toDateIso(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function isSlotBooked(dateObj, slot) {
+      return bookedSlotsSet.has(`${toDateIso(dateObj)}|${slot}`);
+    }
+
     function applyConfigToUI() {
       document.title = config.brandName;
       brandNameDisplay.textContent = config.brandName;
       hostNameDisplay.textContent = config.hostName;
       hostRoleDisplay.textContent = config.hostRole;
       hostBioDisplay.textContent = config.hostBio;
-      const initials = getInitials(config.hostName);
-      if (headerInitials) headerInitials.textContent = initials;
+      if (headerInitials) headerInitials.textContent = getInitials(config.hostName);
       officeLabel.textContent = config.officeAddress || "Kontor";
     }
 
@@ -380,7 +387,7 @@
       for (let day = 1; day <= lastDay.getDate(); day++) {
         const dateObj = new Date(state.currentYear, state.currentMonth, day);
         const dayOfWeek = dateObj.getDay();
-        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const isAllowedDay = config.allowedDays.includes(dayOfWeek);
         const isPast = dateObj < today;
         const isSelected =
           state.selectedDate &&
@@ -392,7 +399,8 @@
         btn.className = `calendar-day w-10 h-10 mx-auto rounded-full text-sm transition flex items-center justify-center ${
           isSelected ? "selected" : "text-slate-700"
         }`;
-        if (isPast || isWeekend) {
+
+        if (isPast || !isAllowedDay) {
           btn.disabled = true;
         } else {
           btn.addEventListener("click", () => {
@@ -422,22 +430,44 @@
       });
 
       config.timeSlots.forEach(slot => {
+        const booked = isSlotBooked(state.selectedDate, slot);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = slot;
+        btn.textContent = booked ? `${slot} (Opptatt)` : slot;
+        btn.disabled = booked;
         btn.className = `slot-btn py-2.5 px-4 rounded-xl border text-sm font-medium transition ${
-          state.selectedTime === slot
+          state.selectedTime === slot && !booked
             ? "selected"
             : "border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700"
         }`;
-        btn.addEventListener("click", () => {
-          state.selectedTime = slot;
-          continueToFormBtn.disabled = false;
-          renderTimeSlots();
-          updateSummary();
-        });
+
+        if (!booked) {
+          btn.addEventListener("click", () => {
+            state.selectedTime = slot;
+            continueToFormBtn.disabled = false;
+            renderTimeSlots();
+            updateSummary();
+          });
+        }
         timeSlotsGrid.appendChild(btn);
       });
+    }
+
+    async function loadBookedSlots() {
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        if (Array.isArray(data.booked)) {
+          bookedSlotsSet = new Set(
+            data.booked.map(item => `${item.date}|${item.time}`)
+          );
+          if (state.selectedDate) {
+            renderTimeSlots();
+          }
+        }
+      } catch (err) {
+        // Ignorer nettverksfeil ved lasting, men vis kalenderen som normalt
+      }
     }
 
     document.querySelectorAll(".duration-btn").forEach(btn => {
@@ -491,10 +521,6 @@
       stepDateTime.classList.remove("hidden");
     });
 
-    function pad(n) {
-      return String(n).padStart(2, "0");
-    }
-
     function toICSDate(date) {
       return (
         date.getUTCFullYear() +
@@ -533,17 +559,12 @@
     }
 
     async function sendBookingEmails(payload) {
-      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("LIM_INN")) {
-        return { sent: false, reason: "Google Script URL er ikke lagt inn ennå." };
-      }
-
       await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-
       return { sent: true };
     }
 
@@ -554,6 +575,7 @@
       const guestPhone = document.getElementById("guestPhone").value.trim();
       const guestNotes = document.getElementById("guestNotes").value.trim();
 
+      const dateIso = toDateIso(state.selectedDate);
       const [hours, minutes] = state.selectedTime.split(":").map(Number);
       const start = new Date(state.selectedDate);
       start.setHours(hours, minutes, 0, 0);
@@ -584,6 +606,7 @@
         guest_email: guestEmail,
         guest_phone: guestPhone || "Ikke oppgitt",
         guest_notes: guestNotes || "Ingen notat",
+        date_iso: dateIso,
         date: formatDateLong(start),
         time: state.selectedTime,
         duration: `${state.duration} min`,
@@ -592,12 +615,9 @@
 
       let emailStatusText = "";
       try {
-        const res = await sendBookingEmails(emailPayload);
-        if (res.sent) {
-          emailStatusText = `Bekreftelse er sendt på e-post til ${guestEmail} og varsel til ${config.hostEmail}.`;
-        } else {
-          emailStatusText = `Automatisk e-post er ikke aktivert ennå. Last ned .ics eller legg møtet inn i kalenderen under.`;
-        }
+        await sendBookingEmails(emailPayload);
+        bookedSlotsSet.add(`${dateIso}|${state.selectedTime}`);
+        emailStatusText = `Bekreftelse er sendt på e-post til ${guestEmail} og varsel til ${config.hostEmail}. Tidspunktet er nå markert som opptatt.`;
       } catch (err) {
         emailStatusText = `Kunne ikke sende e-post automatisk. Last ned .ics eller legg møtet inn i kalenderen under.`;
       } finally {
@@ -640,7 +660,7 @@
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+    document.getElementById("bookAnotherBtn").addEventListener("click", async () => {
       state.selectedDate = null;
       state.selectedTime = null;
       continueToFormBtn.disabled = true;
@@ -650,10 +670,12 @@
       renderCalendar();
       renderTimeSlots();
       updateSummary();
+      await loadBookedSlots();
     });
 
     applyConfigToUI();
     renderCalendar();
+    loadBookedSlots();
   </script>
 </body>
 </html>
