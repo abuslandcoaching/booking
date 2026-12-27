@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abusland Coaching Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F3EFEA',
+            'sand-dark': '#E6DFD5',
+            terracotta: '#8C6B54',
+            'terracotta-dark': '#735642',
+            charcoal: '#232320',
+            'charcoal-muted': '#57544F',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #FAF8F5;
+      color: #232320;
+      -webkit-font-smoothing: antialiased;
+    }
+    .calendar-day:disabled {
+      color: #C7BFB4;
+      cursor: not-allowed;
+      background-color: transparent;
+    }
+    .calendar-day:not(:disabled):hover {
+      background-color: #F3EFEA;
+      color: #8C6B54;
+    }
+    .calendar-day.selected {
+      background-color: #8C6B54 !important;
+      color: #FAF8F5 !important;
+      font-weight: 600;
+    }
+    .slot-btn:disabled {
+      background-color: #F3EFEA;
+      color: #A69D92;
+      border-color: #E6DFD5;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .slot-btn.selected {
+      background-color: #8C6B54;
+      color: #FAF8F5;
+      border-color: #8C6B54;
+    }
+  </style>
+</head>
+<body class="bg-cream text-charcoal min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-charcoal">
+
+  <!-- Topbar -->
+  <header class="bg-cream/90 backdrop-blur-md border-b border-sand-dark sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-terracotta text-cream font-serif text-lg font-medium flex items-center justify-center shadow-sm" id="headerInitials">
+          JA
+        </div>
+        <div>
+          <h1 class="font-serif text-2xl font-medium text-charcoal leading-tight tracking-tight" id="brandNameDisplay">Abusland Coaching Booking</h1>
+          <p class="text-xs text-charcoal-muted">Enkel timebestilling</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="bg-cream rounded-2xl shadow-sm border border-sand-dark overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Sidebar: Profile & Meeting Options -->
+      <aside class="lg:col-span-4 bg-sand/70 border-b lg:border-b-0 lg:border-r border-sand-dark p-6 sm:p-8 flex flex-col gap-6">
+        <div class="flex items-center gap-4">
+          <img
+            src="JA.jpeg"
+            alt="Jorunn Abusland"
+            onerror="this.src='https://placehold.co/200x200/F3EFEA/8C6B54?text=JA'"
+            class="w-14 h-14 rounded-2xl object-cover border border-sand-dark shadow-sm shrink-0"
+          />
+          <div>
+            <p class="text-xs font-medium uppercase tracking-[0.2em] text-terracotta" id="hostRoleDisplay">Coaching</p>
+            <h2 class="font-serif text-2xl font-medium text-charcoal leading-snug" id="hostNameDisplay">Jorunn Abusland</h2>
+          </div>
+        </div>
+
+        <p class="text-sm text-charcoal-muted leading-relaxed font-light" id="hostBioDisplay">
+          Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.
+        </p>
+
+        <div class="space-y-4">
+          <!-- Duration -->
+          <div>
+            <label class="block text-xs font-medium uppercase tracking-[0.18em] text-charcoal-muted mb-2">Varighet</label>
+            <div class="py-2.5 px-4 rounded-full text-sm font-medium border border-terracotta/50 bg-cream text-charcoal">
+              30 min
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div>
+            <label class="block text-xs font-medium uppercase tracking-[0.18em] text-charcoal-muted mb-2">Møtested</label>
+            <div class="py-2.5 px-4 rounded-full text-sm font-medium border border-terracotta/50 bg-cream text-charcoal flex items-center gap-3">
+              <span>💻</span>
+              <span>Videomøte</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Box -->
+        <div id="selectionSummary" class="mt-auto pt-4 border-t border-sand-dark text-sm text-charcoal-muted space-y-1.5 hidden">
+          <div class="flex items-center gap-2 font-medium text-charcoal">
+            <span>📅</span>
+            <span id="summaryDate">-</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>🕒</span>
+            <span id="summaryTime">-</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span>📌</span>
+            <span id="summaryMeta">-</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel -->
+      <section class="lg:col-span-8 p-6 sm:p-8 bg-cream">
+
+        <!-- Step 1: Date & Time Selection -->
+        <div id="stepDateTime">
+          <h3 class="font-serif text-3xl text-charcoal mb-6">Velg dato og tidspunkt</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <!-- Calendar -->
+            <div class="md:col-span-7">
+              <div class="flex items-center justify-between mb-4">
+                <button id="prevMonthBtn" type="button" class="p-2 rounded-full hover:bg-sand text-charcoal-muted hover:text-charcoal transition" aria-label="Forrige måned">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <h4 id="currentMonthLabel" class="font-serif text-xl font-medium text-charcoal capitalize"></h4>
+                <button id="nextMonthBtn" type="button" class="p-2 rounded-full hover:bg-sand text-charcoal-muted hover:text-charcoal transition" aria-label="Neste måned">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-7 text-center text-xs font-medium uppercase tracking-wider text-charcoal-muted mb-2">
+                <div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div>
+              </div>
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+              <p class="text-xs text-charcoal-muted mt-4">Kun mandager og fredager kl. 09:00–12:00 er åpne for booking.</p>
+            </div>
+
+            <!-- Time Slots -->
+            <div class="md:col-span-5">
+              <h4 id="slotsHeading" class="text-sm font-medium text-charcoal mb-3">Velg en dato først</h4>
+              <div id="timeSlotsGrid" class="grid grid-cols-2 md:grid-cols-1 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+              <button
+                id="continueToFormBtn"
+                type="button"
+                disabled
+                class="mt-5 w-full py-3 px-5 rounded-full bg-charcoal text-cream font-medium text-sm hover:bg-terracotta disabled:bg-sand disabled:text-charcoal-muted/60 disabled:cursor-not-allowed transition-colors duration-300"
+              >
+                Neste: Fyll inn info
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Booking Form -->
+        <div id="stepForm" class="hidden">
+          <button id="backToCalendarBtn" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-terracotta hover:text-charcoal mb-4 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Tilbake til kalender
+          </button>
+
+          <h3 class="font-serif text-3xl text-charcoal mb-1">Dine opplysninger</h3>
+          <p class="text-sm text-charcoal-muted mb-6" id="formSubheading"></p>
+
+          <form id="bookingForm" class="space-y-4 max-w-lg">
+            <div>
+              <label for="guestName" class="block text-sm font-medium text-charcoal mb-1">Fullt navn *</label>
+              <input id="guestName" type="text" required placeholder="Navn Navnesen" class="w-full px-4 py-2.5 rounded-xl bg-sand/50 border border-sand-dark focus:border-terracotta focus:bg-cream focus:ring-2 focus:ring-terracotta/20 outline-none text-sm text-charcoal transition" />
+            </div>
+
+            <div>
+              <label for="guestEmail" class="block text-sm font-medium text-charcoal mb-1">E-postadresse *</label>
+              <input id="guestEmail" type="email" required placeholder="deg@eksempel.no" class="w-full px-4 py-2.5 rounded-xl bg-sand/50 border border-sand-dark focus:border-terracotta focus:bg-cream focus:ring-2 focus:ring-terracotta/20 outline-none text-sm text-charcoal transition" />
+            </div>
+
+            <div>
+              <label for="guestPhone" class="block text-sm font-medium text-charcoal mb-1">Telefonnummer (valgfritt)</label>
+              <input id="guestPhone" type="tel" placeholder="+47 000 00 000" class="w-full px-4 py-2.5 rounded-xl bg-sand/50 border border-sand-dark focus:border-terracotta focus:bg-cream focus:ring-2 focus:ring-terracotta/20 outline-none text-sm text-charcoal transition" />
+            </div>
+
+            <div>
+              <label for="guestNotes" class="block text-sm font-medium text-charcoal mb-1">Hva ønsker du å snakke om? (valgfritt)</label>
+              <textarea id="guestNotes" rows="3" placeholder="Skriv kort om hva du ønsker å ta opp i møtet..." class="w-full px-4 py-2.5 rounded-xl bg-sand/50 border border-sand-dark focus:border-terracotta focus:bg-cream focus:ring-2 focus:ring-terracotta/20 outline-none text-sm text-charcoal transition"></textarea>
+            </div>
+
+            <button
+              id="submitBookingBtn"
+              type="submit"
+              class="w-full sm:w-auto px-8 py-3 rounded-full bg-charcoal text-cream font-medium text-sm hover:bg-terracotta disabled:bg-sand-dark transition-colors duration-300 shadow-sm"
+            >
+              Bekreft booking
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 3: Confirmation -->
+        <div id="stepConfirmation" class="hidden text-center max-w-lg mx-auto py-4">
+          <div class="w-16 h-16 rounded-full bg-sand border border-terracotta/30 text-terracotta flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-4xl text-charcoal mb-2">Tidspunktet er valgt!</h3>
+          <p class="text-sm text-charcoal-muted mb-6" id="confirmationDetails"></p>
+
+          <div class="bg-sand/70 border border-sand-dark rounded-2xl p-4 text-left text-sm text-charcoal space-y-2 mb-6" id="confirmationCard"></div>
+
+          <div class="space-y-3">
+            <button
+              id="downloadIcsBtn"
+              type="button"
+              class="w-full py-3 px-5 rounded-full bg-charcoal text-cream font-medium text-sm hover:bg-terracotta transition-colors duration-300 flex items-center justify-center gap-2"
+            >
+              <span>📥</span>
+              Last ned kalenderinvitasjon (.ics)
+            </button>
+
+            <a
+              id="googleCalendarLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full py-3 px-5 rounded-full bg-cream border border-sand-dark text-charcoal font-medium text-sm hover:bg-sand transition-colors flex items-center justify-center gap-2"
+            >
+              <span>📅</span>
+              Legg til i Google Kalender
+            </a>
+          </div>
+
+          <button
+            id="bookAnotherBtn"
+            type="button"
+            class="mt-6 text-sm font-medium text-charcoal-muted hover:text-charcoal underline underline-offset-4 transition-colors"
+          >
+            Book et nytt tidspunkt
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DURATION_MINUTES = 30;
+    const MEETING_LOCATION = "Videomøte";
+
+    const DEFAULT_CONFIG = {
+      brandName: "Abusland Coaching Booking",
+      hostName: "Jorunn Abusland",
+      hostRole: "Coaching",
+      hostEmail: "jabusland@gmail.com",
+      hostBio: "Velg en ledig dag og et tidspunkt. Infosamtalen er gratis og uforpliktende.",
+      allowedDays: [1, 5],
+      timeSlots: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
+    };
+
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwm2lo2K1_PQscudVABRvBtDewavgaf4ypuVbGVznuWEj53XVmwouZzgSF3wOHKHImF/exec";
+
+    let config = { ...DEFAULT_CONFIG };
+    let bookedSlotsSet = new Set();
+
+    let state = {
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(),
+      selectedDate: null,
+      selectedTime: null,
+      duration: DURATION_MINUTES,
+      location: MEETING_LOCATION,
+      lastBooking: null
+    };
+
+    const brandNameDisplay = document.getElementById("brandNameDisplay");
+    const hostNameDisplay = document.getElementById("hostNameDisplay");
+    const hostRoleDisplay = document.getElementById("hostRoleDisplay");
+    const hostBioDisplay = document.getElementById("hostBioDisplay");
+    const headerInitials = document.getElementById("headerInitials");
+
+    const currentMonthLabel = document.getElementById("currentMonthLabel");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const slotsHeading = document.getElementById("slotsHeading");
+    const timeSlotsGrid = document.getElementById("timeSlotsGrid");
+    const continueToFormBtn = document.getElementById("continueToFormBtn");
+
+    const selectionSummary = document.getElementById("selectionSummary");
+    const summaryDate = document.getElementById("summaryDate");
+    const summaryTime = document.getElementById("summaryTime");
+    const summaryMeta = document.getElementById("summaryMeta");
+
+    const stepDateTime = document.getElementById("stepDateTime");
+    const stepForm = document.getElementById("stepForm");
+    const stepConfirmation = document.getElementById("stepConfirmation");
+    const formSubheading = document.getElementById("formSubheading");
+    const submitBookingBtn = document.getElementById("submitBookingBtn");
+
+    function getInitials(name) {
+      return (name || "JA")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || "")
+        .join("") || "JA";
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toDateIso(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function isSlotBooked(dateObj, slot) {
+      return bookedSlotsSet.has(`${toDateIso(dateObj)}|${slot}`);
+    }
+
+    function applyConfigToUI() {
+      document.title = config.brandName;
+      brandNameDisplay.textContent = config.brandName;
+      hostNameDisplay.textContent = config.hostName;
+      hostRoleDisplay.textContent = config.hostRole;
+      hostBioDisplay.textContent = config.hostBio;
+      if (headerInitials) headerInitials.textContent = getInitials(config.hostName);
+    }
+
+    function formatDateLong(date) {
+      return date.toLocaleDateString("no-NO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function updateSummary() {
+      if (!state.selectedDate) {
+        selectionSummary.classList.add("hidden");
+        return;
+      }
+      selectionSummary.classList.remove("hidden");
+      summaryDate.textContent = formatDateLong(state.selectedDate);
+      summaryTime.textContent = state.selectedTime ? `Kl. ${state.selectedTime}` : "Ingen tid valgt ennå";
+      summaryMeta.textContent = `${DURATION_MINUTES} min · ${MEETING_LOCATION}`;
+    }
+
+    function renderCalendar() {
+      const firstDay = new Date(state.currentYear, state.currentMonth, 1);
+      const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const now = new Date();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const lastSlot = config.timeSlots[config.timeSlots.length - 1] || "12:00";
+      const [lastHour, lastMin] = lastSlot.split(":").map(Number);
+      const lastSlotMinutes = lastHour * 60 + lastMin;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      currentMonthLabel.textContent = firstDay.toLocaleDateString("no-NO", {
+        month: "long",
+        year: "numeric"
+      });
+
+      calendarGrid.innerHTML = "";
+
+      for (let i = 0; i < startWeekday; i++) {
+        calendarGrid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const dateObj = new Date(state.currentYear, state.currentMonth, day);
+        const dayOfWeek = dateObj.getDay();
+        const isAllowedDay = config.allowedDays.includes(dayOfWeek);
+        const isToday = toDateIso(dateObj) === toDateIso(now);
+        const isPast = dateObj < today || (isToday && nowMinutes >= lastSlotMinutes);
+        const isSelected =
+          state.selectedDate &&
+          state.selectedDate.toDateString() === dateObj.toDateString();
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = day;
+        btn.className = `calendar-day w-10 h-10 mx-auto rounded-full text-sm transition flex items-center justify-center ${
+          isSelected ? "selected" : "text-charcoal"
+        }`;
+
+        if (isPast || !isAllowedDay) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", () => {
+            state.selectedDate = dateObj;
+            state.selectedTime = null;
+            continueToFormBtn.disabled = true;
+            renderCalendar();
+            renderTimeSlots();
+            updateSummary();
+          });
+        }
+        calendarGrid.appendChild(btn);
+      }
+    }
+
+    function renderTimeSlots() {
+      timeSlotsGrid.innerHTML = "";
+      if (!state.selectedDate) {
+        slotsHeading.textContent = "Velg en dato først";
+        return;
+      }
+
+      slotsHeading.textContent = state.selectedDate.toLocaleDateString("no-NO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+
+      const now = new Date();
+      const isToday = toDateIso(state.selectedDate) === toDateIso(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      config.timeSlots.forEach(slot => {
+        const [slotHour, slotMin] = slot.split(":").map(Number);
+        const slotMinutes = slotHour * 60 + slotMin;
+        const isPastTime = isToday && slotMinutes <= nowMinutes;
+        const booked = isSlotBooked(state.selectedDate, slot);
+        const disabled = booked || isPastTime;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = booked ? `${slot} (Opptatt)` : slot;
+        btn.disabled = disabled;
+        btn.className = `slot-btn py-2.5 px-4 rounded-xl border text-sm font-medium transition ${
+          state.selectedTime === slot && !disabled
+            ? "selected"
+            : "border-sand-dark bg-cream text-charcoal hover:border-terracotta hover:text-terracotta"
+        }`;
+
+        if (!disabled) {
+          btn.addEventListener("click", () => {
+            state.selectedTime = slot;
+            continueToFormBtn.disabled = false;
+            renderTimeSlots();
+            updateSummary();
+          });
+        }
+        timeSlotsGrid.appendChild(btn);
+      });
+    }
+
+    async function loadBookedSlots() {
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.error) {
+          console.error("Apps Script doGet-feil:", data.error);
+          return;
+        }
+        if (Array.isArray(data.booked)) {
+          bookedSlotsSet = new Set(
+            data.booked.map(item => `${String(item.date).slice(0, 10)}|${String(item.time).trim().slice(0, 5)}`)
+          );
+          if (state.selectedDate) {
+            renderTimeSlots();
+          }
+        }
+      } catch (err) {
+        console.error("Kunne ikke hente bookede tider:", err);
+      }
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      state.currentMonth--;
+      if (state.currentMonth < 0) {
+        state.currentMonth = 11;
+        state.currentYear--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      state.currentMonth++;
+      if (state.currentMonth > 11) {
+        state.currentMonth = 0;
+        state.currentYear++;
+      }
+      renderCalendar();
+    });
+
+    continueToFormBtn.addEventListener("click", () => {
+      stepDateTime.classList.add("hidden");
+      stepForm.classList.remove("hidden");
+      formSubheading.textContent = `${formatDateLong(state.selectedDate)} kl. ${state.selectedTime} (${DURATION_MINUTES} min)`;
+    });
+
+    document.getElementById("backToCalendarBtn").addEventListener("click", () => {
+      stepForm.classList.add("hidden");
+      stepDateTime.classList.remove("hidden");
+    });
+
+    function toICSDate(date) {
+      return (
+        date.getUTCFullYear() +
+        pad(date.getUTCMonth() + 1) +
+        pad(date.getUTCDate()) +
+        "T" +
+        pad(date.getUTCHours()) +
+        pad(date.getUTCMinutes()) +
+        pad(date.getUTCSeconds()) +
+        "Z"
+      );
+    }
+
+    function generateICS(booking) {
+      const uid = `booking-${Date.now()}@abusland-coaching`;
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Abusland Coaching Booking//NO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${toICSDate(new Date())}`,
+        `DTSTART:${toICSDate(booking.start)}`,
+        `DTEND:${toICSDate(booking.end)}`,
+        `SUMMARY:${booking.title}`,
+        `DESCRIPTION:${booking.description.replace(/\n/g, "\\n")}`,
+        `LOCATION:${booking.location}`,
+        `ORGANIZER;CN=${config.hostName}:mailto:${config.hostEmail}`,
+        `ATTENDEE;CN=${booking.guestName};RSVP=TRUE:mailto:${booking.guestEmail}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ];
+      return lines.join("\r\n");
+    }
+
+    async function sendBookingEmails(payload) {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return { sent: true };
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const guestName = document.getElementById("guestName").value.trim();
+      const guestEmail = document.getElementById("guestEmail").value.trim();
+      const guestPhone = document.getElementById("guestPhone").value.trim();
+      const guestNotes = document.getElementById("guestNotes").value.trim();
+
+      const dateIso = toDateIso(state.selectedDate);
+      const [hours, minutes] = state.selectedTime.split(":").map(Number);
+      const start = new Date(state.selectedDate);
+      start.setHours(hours, minutes, 0, 0);
+      const end = new Date(start.getTime() + DURATION_MINUTES * 60000);
+
+      const locationText = MEETING_LOCATION;
+
+      const title = `Møte med ${config.hostName} (${guestName})`;
+      const description = [
+        `Deltaker: ${guestName}`,
+        `E-post: ${guestEmail}`,
+        guestPhone ? `Telefon: ${guestPhone}` : "",
+        `Møtested: ${locationText}`,
+        guestNotes ? `Notat: ${guestNotes}` : ""
+      ].filter(Boolean).join("\n");
+
+      state.lastBooking = { start, end, title, description, location: locationText, guestName, guestEmail };
+
+      submitBookingBtn.disabled = true;
+      submitBookingBtn.textContent = "Sender bekreftelse...";
+
+      const emailPayload = {
+        brand_name: config.brandName,
+        host_name: config.hostName,
+        host_email: config.hostEmail,
+        guest_name: guestName,
+        guest_email: guestEmail,
+        guest_phone: guestPhone || "Ikke oppgitt",
+        guest_notes: guestNotes || "Ingen notat",
+        date_iso: dateIso,
+        date: formatDateLong(start),
+        time: state.selectedTime,
+        duration: `${DURATION_MINUTES} min`,
+        location: locationText
+      };
+
+      let emailStatusText = "";
+      try {
+        await sendBookingEmails(emailPayload);
+        bookedSlotsSet.add(`${dateIso}|${state.selectedTime}`);
+        emailStatusText = `Bekreftelse er sendt på e-post til ${guestEmail} og varsel til ${config.hostEmail}. Tidspunktet er nå markert som opptatt.`;
+      } catch (err) {
+        emailStatusText = `Kunne ikke sende e-post automatisk. Last ned .ics eller legg møtet inn i kalenderen under.`;
+      } finally {
+        submitBookingBtn.disabled = false;
+        submitBookingBtn.textContent = "Bekreft booking";
+      }
+
+      document.getElementById("confirmationDetails").textContent = emailStatusText;
+
+      document.getElementById("confirmationCard").innerHTML = `
+        <div><strong>Tid:</strong> ${formatDateLong(start)} kl. ${state.selectedTime} (${DURATION_MINUTES} min)</div>
+        <div><strong>Vert:</strong> ${config.hostName} (${config.hostEmail})</div>
+        <div><strong>Møtested:</strong> ${locationText}</div>
+        <div><strong>Deltaker:</strong> ${guestName} (${guestEmail})</div>
+      `;
+
+      const gcalUrl = new URL("https://calendar.google.com/calendar/render");
+      gcalUrl.searchParams.set("action", "TEMPLATE");
+      gcalUrl.searchParams.set("text", title);
+      gcalUrl.searchParams.set("dates", `${toICSDate(start)}/${toICSDate(end)}`);
+      gcalUrl.searchParams.set("details", description);
+      gcalUrl.searchParams.set("location", locationText);
+      document.getElementById("googleCalendarLink").href = gcalUrl.toString();
+
+      stepForm.classList.add("hidden");
+      stepConfirmation.classList.remove("hidden");
+    });
+
+    document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+      if (!state.lastBooking) return;
+      const icsContent = generateICS(state.lastBooking);
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "booking-abusland-coaching.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("bookAnotherBtn").addEventListener("click", async () => {
+      state.selectedDate = null;
+      state.selectedTime = null;
+      continueToFormBtn.disabled = true;
+      document.getElementById("bookingForm").reset();
+      stepConfirmation.classList.add("hidden");
+      stepDateTime.classList.remove("hidden");
+      renderCalendar();
+      renderTimeSlots();
+      updateSummary();
+      await loadBookedSlots();
+    });
+
+    applyConfigToUI();
+    renderCalendar();
+    loadBookedSlots();
+  </script>
+</body>
+</html>
